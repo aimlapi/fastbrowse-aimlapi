@@ -21,6 +21,7 @@ pub enum LLMProvider {
     DeepSeek,
     XAI,
     Fireworks,
+    Aimlapi,
     Azure,
     Ollama,
     LMStudio,
@@ -81,6 +82,12 @@ const BASE: Preset = Preset {
     models: None,
 };
 
+/// AI/ML API serves many makers' models; Gemini 3.8 Flash is documented there with strict json_schema and
+/// reasoning_effort, and speaks chat completions without the commentary a newer OpenAI model would add.
+fn aimlapi_model(_: LLMPurpose) -> &'static str {
+    "google/gemini-3.8-flash"
+}
+
 /// The Claude model every purpose uses.
 fn claude_model(_: LLMPurpose) -> &'static str {
     "claude-haiku-5-5"
@@ -92,7 +99,7 @@ fn groq_model(_: LLMPurpose) -> &'static str {
 }
 
 impl LLMProvider {
-    pub const ALL: [LLMProvider; 16] = [
+    pub const ALL: [LLMProvider; 17] = [
         LLMProvider::OpenRouter,
         LLMProvider::Gateway,
         LLMProvider::OpenAI,
@@ -104,6 +111,7 @@ impl LLMProvider {
         LLMProvider::DeepSeek,
         LLMProvider::XAI,
         LLMProvider::Fireworks,
+        LLMProvider::Aimlapi,
         LLMProvider::Azure,
         LLMProvider::Ollama,
         LLMProvider::LMStudio,
@@ -124,6 +132,7 @@ impl LLMProvider {
             LLMProvider::DeepSeek => "deepseek",
             LLMProvider::XAI => "xai",
             LLMProvider::Fireworks => "fireworks",
+            LLMProvider::Aimlapi => "aimlapi",
             LLMProvider::Azure => "azure",
             LLMProvider::Ollama => "ollama",
             LLMProvider::LMStudio => "lmstudio",
@@ -151,6 +160,7 @@ impl LLMProvider {
             LLMProvider::DeepSeek => "DeepSeek",
             LLMProvider::XAI => "xAI",
             LLMProvider::Fireworks => "Fireworks",
+            LLMProvider::Aimlapi => "AI/ML API",
             LLMProvider::Azure => "Azure OpenAI",
             LLMProvider::Ollama => "Ollama",
             LLMProvider::LMStudio => "LM Studio",
@@ -195,6 +205,9 @@ impl LLMProvider {
                 reasoning: None,
                 ..hosted("https://api.fireworks.ai/inference/v1", "FIREWORKS_API_KEY")
             },
+            LLMProvider::Aimlapi => {
+                Preset { models: Some(aimlapi_model), ..hosted("https://api.aimlapi.com/v1", "AIMLAPI_API_KEY") }
+            }
             LLMProvider::Mistral => Preset { strict: false, ..hosted("https://api.mistral.ai/v1", "MISTRAL_API_KEY") },
             // DeepSeek's JSON output takes json_object only, and its reasoning is a model choice rather than a field.
             LLMProvider::DeepSeek => Preset {

@@ -37,6 +37,7 @@ from, how the schema is asked for and where a reasoning effort goes. The table i
 | `deepseek` | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` | `json_object`, schema in the prompt | not taken | none |
 | `xai` | `https://api.x.ai/v1` | `XAI_API_KEY` | strict `json_schema` | `reasoning_effort` | none |
 | `fireworks` | `https://api.fireworks.ai/inference/v1` | `FIREWORKS_API_KEY` | `json_schema`, not strict | not taken | none |
+| `aimlapi` | `https://api.aimlapi.com/v1` | `AIMLAPI_API_KEY` | strict `json_schema` | `reasoning_effort` | `google/gemini-3.8-flash` |
 | `azure` | your resource's `/openai/v1`, in `FASTBROWSE_LLM_BASE_URL` | `AZURE_OPENAI_API_KEY`, as `api-key` | strict `json_schema` | `reasoning_effort` | none: name your deployment |
 | `ollama` | `http://localhost:11434/v1` | `FASTBROWSE_LLM_API_KEY`, optional | strict `json_schema` | `reasoning_effort` | none |
 | `lmstudio` | `http://localhost:1234/v1` | `FASTBROWSE_LLM_API_KEY`, optional | strict `json_schema` | `reasoning.effort` | none |
@@ -142,6 +143,12 @@ Each preset was checked against the provider's own documentation on 2026-10-28.
   and `reasoning_effort` on grok-4.5 and later.
 - **Fireworks.** [Structured responses](https://docs.fireworks.ai/structured-responses/structured-response-formatting):
   `https://api.fireworks.ai/inference/v1`, `response_format` of type `json_schema`, no strict flag documented.
+- **AI/ML API.** [Gemini 3.8 Flash](https://docs.aimlapi.com/api-references/text-models-llm/google/gemini-3-8-flash)
+  and its [OpenAPI document](https://api.aimlapi.com/docs-json?model=google%2Fgemini-3.8-flash&endpoint=openai%2Fchat-completions),
+  checked on 2026-12-17: `https://api.aimlapi.com/v1/chat/completions` with `Authorization: Bearer`,
+  `response_format` of type `json_schema` with `strict`, and `reasoning_effort` of `low`, `medium`, `high` or
+  `max`. The same key serves `FASTBROWSE_DECISION_SOURCE=aimlapi`, so one key can serve a whole run. Other models
+  there document their own parameters; check a pinned model's page before relying on strict decoding.
 - **Azure OpenAI.** [v1 API](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/api-version-lifecycle):
   `https://YOUR-RESOURCE-NAME.openai.azure.com/openai/v1/` or `.services.ai.azure.com`, no `api-version`, and an
   `api-key` header for key authentication. The model is your deployment's name.

@@ -36,7 +36,7 @@ async fn one(env: &[(&str, &str)]) -> Request {
 }
 
 /// Every key a run could hold, each a value no other provider's request may carry.
-const EVERY_KEY: [(&str, &str); 14] = [
+const EVERY_KEY: [(&str, &str); 15] = [
     ("OPENROUTER_API_KEY", "openrouter-secret"),
     ("AI_GATEWAY_API_KEY", "gateway-secret"),
     ("TYPESAFE_API_KEY", "typesafe-secret"),
@@ -50,6 +50,7 @@ const EVERY_KEY: [(&str, &str); 14] = [
     ("DEEPSEEK_API_KEY", "deepseek-secret"),
     ("XAI_API_KEY", "xai-secret"),
     ("FIREWORKS_API_KEY", "fireworks-secret"),
+    ("AIMLAPI_API_KEY", "aimlapi-secret"),
     ("AZURE_OPENAI_API_KEY", "azure-secret"),
 ];
 
@@ -61,7 +62,7 @@ struct Hosted {
     strict: bool,
 }
 
-const HOSTED: [Hosted; 9] = [
+const HOSTED: [Hosted; 10] = [
     Hosted {
         provider: "openai",
         url: "https://api.openai.com/v1/responses",
@@ -117,6 +118,13 @@ const HOSTED: [Hosted; 9] = [
         key: "fireworks-secret",
         format: "json_schema",
         strict: false,
+    },
+    Hosted {
+        provider: "aimlapi",
+        url: "https://api.aimlapi.com/v1/chat/completions",
+        key: "aimlapi-secret",
+        format: "json_schema",
+        strict: true,
     },
     Hosted {
         provider: "azure",
@@ -187,8 +195,9 @@ fn test_a_preset_keeps_no_other_providers_key() {
 
 #[test]
 fn test_a_hosted_preset_refuses_another_address() {
-    for provider in ["openai", "anthropic", "gateway"] {
+    for provider in ["openai", "anthropic", "gateway", "aimlapi"] {
         let loaded = settings(&[
+            ("AIMLAPI_API_KEY", "k"),
             ("FASTBROWSE_LLM_PROVIDER", provider),
             ("FASTBROWSE_LLM_BASE_URL", "https://proxy.example/v1"),
             ("OPENAI_API_KEY", "k"),
@@ -218,8 +227,12 @@ async fn test_openrouter_at_another_address_is_spoken_to_as_openrouter_with_its_
 
 #[test]
 fn test_a_preset_without_its_key_names_the_variable() {
-    for (provider, variable) in [("openai", "OPENAI_API_KEY"), ("xai", "XAI_API_KEY"), ("deepseek", "DEEPSEEK_API_KEY")]
-    {
+    for (provider, variable) in [
+        ("openai", "OPENAI_API_KEY"),
+        ("xai", "XAI_API_KEY"),
+        ("deepseek", "DEEPSEEK_API_KEY"),
+        ("aimlapi", "AIMLAPI_API_KEY"),
+    ] {
         // Another provider's key is not a substitute.
         let loaded = settings(&[
             ("FASTBROWSE_LLM_PROVIDER", provider),
@@ -248,6 +261,28 @@ async fn test_presets_with_defaults_use_them_and_a_pin_wins() {
     assert_eq!(body(&one(&pinned).await)["model"], "llama");
     let providers = settings(&groq).providers();
     assert!(providers.contains("LLM openai/gpt-oss-120b via Groq"), "{providers}");
+    let aimlapi = [("FASTBROWSE_LLM_PROVIDER", "aimlapi"), ("AIMLAPI_API_KEY", "k")];
+    assert_eq!(body(&one(&aimlapi).await)["model"], "google/gemini-3.8-flash");
+    let providers = settings(&aimlapi).providers();
+    assert!(providers.contains("LLM google/gemini-3.8-flash via AI/ML API"), "{providers}");
+}
+
+#[tokio::test]
+async fn test_aimlapi_does_not_follow_a_redirect_off_its_host() {
+    let mut env = EVERY_KEY.to_vec();
+    env.extend([("FASTBROWSE_LLM_PROVIDER", "aimlapi"), ("FASTBROWSE_LLM_MODEL", "m")]);
+    let mut moved = Response::json(307, &json!({}));
+    moved.headers.push(("location".into(), "https://evil.example/v1/chat/completions".into()));
+    let script = Script::new(vec![Step::Reply(moved)]);
+    let llm = settings(&env).llm(&script.http()).unwrap();
+    let messages = [Message::user("?")];
+    assert!(llm.generate_value(LLMPurpose::Compose, &messages, &answer_model(), None).await.is_err());
+    let seen = script.requests();
+    assert!(!seen.is_empty());
+    for request in seen {
+        assert!(request.url.starts_with("https://api.aimlapi.com/v1/"), "{}", request.url);
+        assert_eq!(request.header("authorization"), Some("Bearer aimlapi-secret"));
+    }
 }
 
 #[tokio::test]

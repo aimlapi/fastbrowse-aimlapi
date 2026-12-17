@@ -21,8 +21,8 @@
 //! purpose, and FASTBROWSE_LLM_REASONING sets the reasoning effort: none, low, medium or high.
 //!
 //! FASTBROWSE_LLM_PROVIDER names the LLM provider outright instead: openrouter, gateway, openai, anthropic, gemini,
-//! groq, together, mistral, deepseek, xai, fireworks, azure, ollama, lmstudio, vllm or custom. Each reads its own key
-//! variable and sends it to its own host only; [`crate::providers`] holds what each one takes. openrouter with
+//! groq, together, mistral, deepseek, xai, fireworks, aimlapi, azure, ollama, lmstudio, vllm or custom. Each reads its
+//! own key variable and sends it to its own host only; [`crate::providers`] holds what each one takes. openrouter with
 //! FASTBROWSE_LLM_BASE_URL speaks OpenRouter's API to a proxy at that address, with FASTBROWSE_LLM_API_KEY.
 //!
 //! Cloud browser: BROWSER_USE_API_KEY. FASTBROWSE_CHROME names the Chrome binary; FASTBROWSE_HEADED=1 shows its window

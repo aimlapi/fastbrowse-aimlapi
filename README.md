@@ -126,8 +126,8 @@ Ways to install the command:
 A run uses two models, and you pick each one:
 
 - **The LLM driver** picks actions and composes answers. `FASTBROWSE_LLM_PROVIDER` selects OpenRouter (the default),
-  the Vercel AI Gateway, OpenAI, Anthropic, Gemini, Groq, Together, Mistral, DeepSeek, xAI, Fireworks, Azure, a local
-  Ollama, LM Studio or vLLM server, or any OpenAI-compatible endpoint, and `FASTBROWSE_LLM_MODEL` names the model
+  the Vercel AI Gateway, OpenAI, Anthropic, Gemini, Groq, Together, Mistral, DeepSeek, xAI, Fireworks, AI/ML API, Azure,
+  a local Ollama, LM Studio or vLLM server, or any OpenAI-compatible endpoint, and `FASTBROWSE_LLM_MODEL` names the model
   ([LLM providers](docs/llm-providers.md)).
 - **The decision model** answers the closed questions code gates on. Jev is the default.
   `FASTBROWSE_DECISION_MODEL` pins any decision model OpenRouter serves on the OpenRouter route, such as `google/gemini-decision-1`, and
